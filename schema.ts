@@ -1397,6 +1397,144 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/v0/orgs/{org_uuid}/github/installations': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** @description List the GitHub installations attached to an Organization */
+		get: operations['OrgsGithubInstallationsIndex'];
+		put?: never;
+		/** @description Attach a GitHub installation to an Organization */
+		post: operations['OrgsGithubInstallationsCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v0/orgs/{org_uuid}/github/installations/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** @description Change which repositories an attached GitHub installation allows */
+		put: operations['OrgsGithubInstallationsUpdate'];
+		post?: never;
+		/** @description Detach a GitHub installation from an Organization */
+		delete: operations['OrgsGithubInstallationsDestroy'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v0/orgs/{org_uuid}/github/installations/{installation_id}/access': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** @description Explain, check by check, whether I can attach a GitHub installation or add its repositories */
+		get: operations['OrgsGithubInstallationsInstallationAccess'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v0/orgs/{org_uuid}/github/installations/{installation_id}/repositories': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** @description List the repositories of a GitHub installation my GitHub account can reach, or one the Organization's GitHub connection reaches while it can upgrade */
+		get: operations['OrgsGithubInstallationsRepositories'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v0/orgs/{org_uuid}/github/rollback': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** @description Switch an upgraded Organization back to its previous GitHub integration */
+		post: operations['OrgsGithubInstallationsRollback'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v0/orgs/{org_uuid}/github/sites-needing-access': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** @description List the Organization's Sites that cannot reach a GitHub repository they sync from or deploy to, and why */
+		get: operations['OrgsGithubInstallationsSitesNeedingAccess'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v0/orgs/{org_uuid}/github/upgrade': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** @description Upgrade an Organization to GitHub installations */
+		post: operations['OrgsGithubInstallationsUpgrade'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v0/orgs/{org_uuid}/github/upgrade-preview': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** @description Preview what upgrading an Organization to GitHub installations attaches */
+		get: operations['OrgsGithubInstallationsUpgradePreview'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/v0/orgs/{org_uuid}/groups': {
 		parameters: {
 			query?: never;
@@ -3217,6 +3355,23 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/v0/users/github-installations': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** @description List the GitHub installations I attached to Organizations, or added repositories to */
+		get: operations['UsersGithubInstallationsIndex'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/v0/users/invites': {
 		parameters: {
 			query?: never;
@@ -3392,8 +3547,69 @@ export interface components {
 				changes?: number;
 			}[];
 		};
+		GitInstallationRepositorySchema: {
+			/** @description The repository's ID on GitHub */
+			id: number;
+			full_name: string;
+			/** @description Sites in this Organization that sync from the repository */
+			site_names: string[];
+			/** @description Whether the repository is on the Organization's allowed list */
+			allowed?: boolean;
+			/** @description Whether the installation reaches the repository on GitHub. False only when GitHub lists the installation's repositories and this one is not among them */
+			reachable: boolean;
+		};
+		OrganisationGitInstallationBlueprintAttached: {
+			/** @description The attached installation's ID in CloudCannon */
+			id: number;
+			/** @description The GitHub organization or personal account the installation belongs to */
+			account_login: string;
+			/** @enum {string} */
+			account_type: 'Organization' | 'User';
+			/** @description The GitHub account's avatar image */
+			avatar_url: string;
+			/** @enum {string} */
+			repository_selection: 'all' | 'selected';
+			/** Format: date-time */
+			attached_at: string;
+			/** @description The installation's ID on GitHub */
+			installation_id: number;
+			/** @description The allowed repositories */
+			repositories: components['schemas']['GitInstallationRepositorySchema'][];
+			/** @description Sites in this Organization that sync through the installation */
+			site_names: string[];
+			/** @description How many repositories the installation can reach on GitHub, or null while GitHub cannot say */
+			total_repositories: number | null;
+			/** @enum {string} */
+			status: 'active' | 'suspended' | 'deleted';
+			attached_by: string;
+			/** @description The UUID of the person who attached it, or null when CloudCannon has no record of them */
+			attached_by_uuid: string | null;
+			settings_url: string;
+		};
+		OrganisationGitInstallationBlueprintUser: {
+			/** @description The attached installation's ID in CloudCannon */
+			id: number;
+			/** @description The GitHub organization or personal account the installation belongs to */
+			account_login: string;
+			/** @enum {string} */
+			account_type: 'Organization' | 'User';
+			/** @description The GitHub account's avatar image */
+			avatar_url: string;
+			/** @enum {string} */
+			repository_selection: 'all' | 'selected';
+			/** Format: date-time */
+			attached_at: string;
+			organisation_uuid: components['schemas']['UUID'];
+			organisation_name: string;
+			/** @description Whether I attached the installation, rather than adding repositories to it */
+			is_attacher: boolean;
+			/** @description The full names of the allowed repositories: every one when I attached it, otherwise the ones I added */
+			repositories: string[];
+		};
 		/** Format: uuid */
 		UUID: string;
+		/** Format: uuid */
+		NullableUUID: string | null;
 		ErrorSchema: {
 			error?: string;
 		};
@@ -3612,6 +3828,19 @@ export interface components {
 			local_site?: components['schemas']['SiteBlueprint'];
 			remote_site?: components['schemas']['SiteBlueprint'];
 		};
+		SiteInboxBlueprint: components['schemas']['BaseBlueprint'] & {
+			default_inbox?: boolean;
+			site_id: number;
+			inbox_uuid: string;
+			visible?: boolean;
+			require_captcha?: boolean;
+			/** Format: date-time */
+			created_at: string;
+			/** Format: date-time */
+			updated_at: string;
+			site_uuid?: components['schemas']['UUID'];
+			inbox?: components['schemas']['InboxBlueprint'];
+		};
 		SiteDomainCheckBlueprint: components['schemas']['BaseBlueprint'] & {
 			status?: number | null;
 			first_answer?: string | null;
@@ -3628,6 +3857,22 @@ export interface components {
 			conclusive?: boolean;
 			/** @enum {string} */
 			dns_record_status?: 'connected' | 'not_pointing' | 'no_record' | 'unchecked';
+		};
+		SiteDamBlueprint: components['schemas']['BaseBlueprint'] & {
+			site_id: number;
+			uuid: string;
+			dam_uuid: string;
+			config?: {
+				[key: string]: unknown;
+			} | null;
+			/** Format: date-time */
+			created_at: string;
+			/** Format: date-time */
+			updated_at: string;
+			uploads_locked?: boolean;
+			reference_key?: string | null;
+			site_uuid?: components['schemas']['UUID'];
+			dam?: components['schemas']['DamBlueprint'];
 		};
 		SslCertificateBlueprint: components['schemas']['BaseBlueprint'] & {
 			name: string;
@@ -3654,39 +3899,10 @@ export interface components {
 			 */
 			sites?: components['schemas']['SiteBlueprint'][];
 		};
-		SiteDamBlueprint: components['schemas']['BaseBlueprint'] & {
-			site_id: number;
-			uuid: string;
-			dam_uuid: string;
-			config?: {
-				[key: string]: unknown;
-			} | null;
-			/** Format: date-time */
-			created_at: string;
-			/** Format: date-time */
-			updated_at: string;
-			uploads_locked?: boolean;
-			reference_key?: string | null;
-			site_uuid?: components['schemas']['UUID'];
-			dam?: components['schemas']['DamBlueprint'];
-		};
-		SiteInboxBlueprint: components['schemas']['BaseBlueprint'] & {
-			default_inbox?: boolean;
-			site_id: number;
-			inbox_uuid: string;
-			visible?: boolean;
-			require_captcha?: boolean;
-			/** Format: date-time */
-			created_at: string;
-			/** Format: date-time */
-			updated_at: string;
-			site_uuid?: components['schemas']['UUID'];
-			inbox?: components['schemas']['InboxBlueprint'];
-		};
 		SiteBlueprint: components['schemas']['BaseBlueprint'] & {
-			site_name: string;
+			site_name?: string;
 			subpath?: string | null;
-			stable_domain: string;
+			stable_domain?: string;
 			ssg?: string | null;
 			/**
 			 * Format: date-time
@@ -3710,7 +3926,6 @@ export interface components {
 			last_published?: string | null;
 			/** Format: date-time */
 			last_cleaned?: string | null;
-			storage_provider?: string | null;
 			/**
 			 * @deprecated
 			 * @description Deprecated. Use guest_author_name instead.
@@ -3757,8 +3972,9 @@ export interface components {
 			has_open_editing_session?: boolean | null;
 			/** @description Whether syncing is paused for this Site, or null when not computed. CloudCannon pauses syncing when files with unsaved changes also changed on the storage provider, and resumes once those changes are saved or discarded. A Site halted by sync_error reports false here. */
 			sync_blocked?: boolean | null;
+			storage_provider?: string | null;
 			storage_provider_details?: Record<string, never> | null;
-			output_storage_provider_data?: Record<string, never>;
+			output_storage_provider_data?: Record<string, never> | null;
 			has_site_password?: boolean;
 			/**
 			 * @deprecated
@@ -3770,11 +3986,22 @@ export interface components {
 			guest_author_email?: string | null;
 			has_main_source_dam?: boolean;
 			build_configuration?: Record<string, never>;
+			/** @description Why this Site cannot sync with a GitHub repository it syncs from or deploys to, read from the GitHub installations its Organization attaches: the installation is not attached, does not allow the repository, is suspended, or was removed on GitHub. Null when they serve every repository the Site uses, when the Organization does not use GitHub installations, and where another record nests this Site. It does not ask GitHub which repositories the app can reach, which GET /orgs/{org_uuid}/github/sites-needing-access also checks. */
+			github_access?: {
+				/** @enum {string} */
+				reason: 'broken' | 'suspended' | 'not_attached' | 'not_allowed';
+				/** @description The repository on GitHub */
+				full_name: string;
+				/** @description The GitHub organization or personal account the repository is on */
+				account_login: string;
+			} | null;
+			build_source?: string | null;
+			legacy_config_path?: string | null;
 		};
 		SiteBlueprintProject: components['schemas']['SiteBlueprint'] & {
-			site_name: string;
+			site_name?: string;
 			subpath?: string | null;
-			stable_domain: string;
+			stable_domain?: string;
 			ssg?: string | null;
 			/**
 			 * Format: date-time
@@ -3798,7 +4025,6 @@ export interface components {
 			last_published?: string | null;
 			/** Format: date-time */
 			last_cleaned?: string | null;
-			storage_provider?: string | null;
 			client_author_name?: string | null;
 			client_author_email?: string | null;
 			create_source?: string | null;
@@ -3828,8 +4054,8 @@ export interface components {
 			pr_external_url?: string | null;
 			cloudcannon_config_path?: string | null;
 			output_storage_provider?: string | null;
-			base_domain?: components['schemas']['BaseDomainBlueprint'] | (string | null);
-			subdomain_uuid?: components['schemas']['UUID'] | (string | null);
+			subdomain_uuid?: components['schemas']['NullableUUID'];
+			base_domain_uuid?: components['schemas']['NullableUUID'];
 		};
 		SiteBlueprintFull: components['schemas']['SiteBlueprint'] & {
 			auto_generate_ssl?: boolean;
@@ -3846,8 +4072,6 @@ export interface components {
 			keep_form_hook_days?: number | null;
 			needs_clean?: boolean;
 			automatic_builds_state?: string | null;
-			publish_mode?: string | null;
-			destroy_on_publish?: boolean;
 			/** Format: date-time */
 			priority_domain_at?: string | null;
 			/**
@@ -3857,25 +4081,24 @@ export interface components {
 			prevent_client_password_save?: boolean;
 			recaptcha_key?: string | null;
 			saml_data?: string;
-			compiler_order?: string[];
 			latest_hosted_build_id?: number | null;
 			ssl_certificate_id?: number | null;
 			main_source_dam?: string | null;
-			editor_group_uuid?: components['schemas']['UUID'];
-			technical_editor_group_uuid?: components['schemas']['UUID'];
-			client_share_group_uuid?: components['schemas']['UUID'];
-			guest_group_uuid?: components['schemas']['UUID'];
+			publish_mode?: string | null;
+			destroy_on_publish?: boolean | null;
+			compiler_order?: string[] | null;
+			editor_group_uuid?: components['schemas']['NullableUUID'];
+			technical_editor_group_uuid?: components['schemas']['NullableUUID'];
+			client_share_group_uuid?: components['schemas']['NullableUUID'];
+			guest_group_uuid?: components['schemas']['NullableUUID'];
 			prevent_guest_password_save?: boolean;
-			organisation_uuid?: components['schemas']['UUID'];
+			organisation_uuid?: components['schemas']['NullableUUID'];
 			base_domain_id?: number | null;
-			base_domain_uuid?: components['schemas']['UUID'] | (string | null);
-			subdomain_uuid?: components['schemas']['UUID'] | (string | null);
-			cloudflare_hostname_uuid?: components['schemas']['UUID'] | (string | null);
-			latest_hosted_build_uuid?: components['schemas']['UUID'] | (string | null);
-			pending_transfer_request_uuid?: components['schemas']['UUID'] | (string | null);
-			site_inboxes?: (components['schemas']['SiteInboxBlueprint'] | (string | null))[];
-			base_domain?: components['schemas']['BaseDomainBlueprint'] | (string | null);
-			site_dams?: (components['schemas']['SiteDamBlueprint'] | (string | null))[];
+			base_domain_uuid?: components['schemas']['NullableUUID'];
+			subdomain_uuid?: components['schemas']['NullableUUID'];
+			cloudflare_hostname_uuid?: components['schemas']['NullableUUID'];
+			latest_hosted_build_uuid?: components['schemas']['NullableUUID'];
+			pending_transfer_request_uuid?: components['schemas']['NullableUUID'];
 		};
 		AutoSSLStateSchema: {
 			ssl_certificate_id?: number | null;
@@ -3935,15 +4158,15 @@ export interface components {
 			site_uuid?: components['schemas']['UUID'];
 		};
 		ProjectBlueprint: components['schemas']['BaseBlueprint'] & {
-			name: string;
+			name?: string;
 			description?: string | null;
-			git_repository: string;
+			git_repository?: string;
 			allow_all_branching?: boolean;
 			prevent_permissions_granted_on_branch?: boolean;
 			main_git_branch?: string | null;
 			external_url?: string | null;
 			links?: components['schemas']['ProjectLink'][];
-			provider: string;
+			provider?: string;
 			default_destroy_on_publish?: boolean;
 			default_authentication?: string | null;
 			default_publish_mode?: string | null;
@@ -3962,11 +4185,11 @@ export interface components {
 			publishing_tab_visible?: boolean;
 			branches_tab_visible?: boolean;
 			/** Format: date-time */
-			created_at: string;
+			created_at?: string;
 			/** Format: date-time */
-			updated_at: string;
+			updated_at?: string;
 			has_default_password?: boolean;
-			organisation_uuid?: components['schemas']['UUID'];
+			organisation_uuid?: components['schemas']['NullableUUID'];
 			main_site?: components['schemas']['SiteBlueprintProject'] | (string | null);
 		};
 		ProjectLink: {
@@ -3992,8 +4215,6 @@ export interface components {
 			site_uuid?: components['schemas']['UUID'];
 		};
 		OrgBlueprintNormal: components['schemas']['BaseBlueprint'] & {
-			name: string;
-			stable_domain_suffix?: string | null;
 			country?: string;
 			billing_name?: string | null;
 			billing_email?: string | null;
@@ -4005,10 +4226,21 @@ export interface components {
 			billing_country?: string | null;
 			billing_status?: string | null;
 			address?: string | null;
-			brand_color?: string | null;
-			plan?: string;
-			brand_logo?: string | null;
-			white_label_logo?: string | null;
+			custom_billing_active?: boolean;
+			custom_billing_period?: string | null;
+			custom_contract_value?: number;
+			allow_overage_charges?: boolean | null;
+			trial_offer_enabled?: boolean | null;
+			/** Format: date-time */
+			subscription_current_period_start?: string | null;
+			/** Format: date-time */
+			subscription_current_period_end?: string | null;
+			additional_build_time?: number | null;
+			additional_bandwidth?: number | null;
+			additional_domains?: number | null;
+			additional_shares?: number | null;
+			additional_custom_groups?: number | null;
+			stable_domain_suffix?: string | null;
 			site_soft_limit?: number;
 			business_type?: string | null;
 			organisation_type?: string | null;
@@ -4022,35 +4254,25 @@ export interface components {
 			domain_limit_exceeded?: boolean | null;
 			last_hosting_limit_email_value?: number | null;
 			last_build_time_limit_email_value?: number | null;
-			allow_overage_charges?: boolean | null;
-			trial_offer_enabled?: boolean | null;
-			initial_saml_user_group_id?: number | null;
-			/** Format: date-time */
-			subscription_current_period_start?: string | null;
-			/** Format: date-time */
-			subscription_current_period_end?: string | null;
-			current_overage_period?: Record<string, never> | null;
-			additional_features?: (string[] | null) | (boolean | null);
-			additional_build_time?: number | null;
-			additional_bandwidth?: number | null;
-			additional_domains?: number | null;
-			additional_shares?: number | null;
-			additional_custom_groups?: number | null;
 			active_quest?: string | null;
 			/** Format: date-time */
-			created_at: string;
+			created_at?: string;
 			/** Format: date-time */
-			updated_at: string;
+			updated_at?: string;
 			/** Format: date-time */
 			cc_expires_at?: string | null;
 			/** Format: date-time */
 			mfa_required_after?: string | null;
 			/** Format: date-time */
 			sso_required_after?: string | null;
-			custom_billing_active?: boolean;
-			custom_billing_period?: string | null;
-			custom_contract_value?: number;
+			name?: string;
+			brand_color?: string | null;
+			brand_logo?: string | null;
+			white_label_logo?: string | null;
+			plan?: string;
+			additional_features?: (string[] | null) | (boolean | null);
 			is_owner?: boolean;
+			current_overage_period?: Record<string, never> | null;
 			partner_points?: number | null;
 			earns_partner_points?: boolean;
 			card_action_banner?: string | null;
@@ -4060,8 +4282,6 @@ export interface components {
 			trial_end?: string | null;
 		};
 		OrgBlueprintFull: components['schemas']['BaseBlueprint'] & {
-			name: string;
-			stable_domain_suffix?: string | null;
 			country?: string;
 			billing_name?: string | null;
 			billing_email?: string | null;
@@ -4073,10 +4293,21 @@ export interface components {
 			billing_country?: string | null;
 			billing_status?: string | null;
 			address?: string | null;
-			brand_color?: string | null;
-			plan?: string;
-			brand_logo?: string | null;
-			white_label_logo?: string | null;
+			custom_billing_active?: boolean;
+			custom_billing_period?: string | null;
+			custom_contract_value?: number;
+			allow_overage_charges?: boolean | null;
+			trial_offer_enabled?: boolean | null;
+			/** Format: date-time */
+			subscription_current_period_start?: string | null;
+			/** Format: date-time */
+			subscription_current_period_end?: string | null;
+			additional_build_time?: number | null;
+			additional_bandwidth?: number | null;
+			additional_domains?: number | null;
+			additional_shares?: number | null;
+			additional_custom_groups?: number | null;
+			stable_domain_suffix?: string | null;
 			site_soft_limit?: number;
 			business_type?: string | null;
 			organisation_type?: string | null;
@@ -4090,45 +4321,39 @@ export interface components {
 			domain_limit_exceeded?: boolean | null;
 			last_hosting_limit_email_value?: number | null;
 			last_build_time_limit_email_value?: number | null;
-			allow_overage_charges?: boolean | null;
-			trial_offer_enabled?: boolean | null;
-			initial_saml_user_group_id?: number | null;
-			/** Format: date-time */
-			subscription_current_period_start?: string | null;
-			/** Format: date-time */
-			subscription_current_period_end?: string | null;
-			current_overage_period?: Record<string, never> | null;
-			additional_features?: (string[] | null) | (boolean | null);
-			additional_build_time?: number | null;
-			additional_bandwidth?: number | null;
-			additional_domains?: number | null;
-			additional_shares?: number | null;
-			additional_custom_groups?: number | null;
 			active_quest?: string | null;
 			/** Format: date-time */
-			created_at: string;
+			created_at?: string;
 			/** Format: date-time */
-			updated_at: string;
+			updated_at?: string;
 			/** Format: date-time */
 			cc_expires_at?: string | null;
 			/** Format: date-time */
 			mfa_required_after?: string | null;
 			/** Format: date-time */
 			sso_required_after?: string | null;
-			custom_billing_active?: boolean;
-			custom_billing_period?: string | null;
-			custom_contract_value?: number;
-			initial_saml_user_group_uuid?: (string | null) | components['schemas']['UUID'];
+			name?: string;
+			brand_color?: string | null;
+			brand_logo?: string | null;
+			white_label_logo?: string | null;
+			plan?: string;
+			additional_features?: (string[] | null) | (boolean | null);
+			initial_saml_user_group_id?: number;
+			initial_saml_user_group_uuid?: components['schemas']['NullableUUID'];
 			is_github_app?: boolean;
+			is_github_v3?: boolean;
+			github_v3_available?: boolean;
+			/** Format: date-time */
+			github_v3_rollback_until?: string | null;
 			github_account_linked?: boolean;
-			github_account_is_latest?: boolean;
 			github_enterprise_server_account_linked?: boolean;
-			github_enterprise_server_account_is_latest?: boolean;
 			gitlab_account_linked?: boolean;
-			gitlab_account_is_latest?: boolean;
 			self_hosted_gitlab_account_linked?: boolean;
-			self_hosted_gitlab_account_is_latest?: boolean;
 			bitbucket_account_linked?: boolean;
+			github_account_is_latest?: boolean;
+			github_enterprise_server_account_is_latest?: boolean;
+			gitlab_account_is_latest?: boolean;
+			self_hosted_gitlab_account_is_latest?: boolean;
 			bitbucket_account_is_latest?: boolean;
 			self_hosted_gitlab_data?: Record<string, never> | null;
 			github_enterprise_server_data?: Record<string, never> | null;
@@ -4231,7 +4456,7 @@ export interface components {
 			created_at: string;
 			/** Format: date-time */
 			updated_at: string;
-			inbox_uuid?: (string | null) | components['schemas']['UUID'];
+			inbox_uuid?: components['schemas']['NullableUUID'];
 			site_uuid?: components['schemas']['UUID'];
 		};
 		EditingSessionFileContributionBlueprint: components['schemas']['BaseBlueprint'] & {
@@ -4323,7 +4548,6 @@ export interface components {
 			conclusive?: boolean;
 		};
 		BaseDomainBlueprint: components['schemas']['BaseBlueprint'] & {
-			base_domain: string;
 			uses_dns?: boolean;
 			in_cloudflare_beta?: boolean | null;
 			cloudflare_dns_migrated?: boolean;
@@ -4334,15 +4558,15 @@ export interface components {
 			spf_record?: string | null;
 			minimum_tls_version?: string | null;
 			fallback_redirect_status?: number;
-			cloudflare_name_servers?: string[];
+			base_domain?: string | null;
+			cloudflare_name_servers?: string[] | null;
 			name_servers?: string[] | null;
 			cloudflare_dns_migration?: Record<string, never>[] | null;
-			a_record?: components['schemas']['DNSRecord'][];
-			cname_record?: components['schemas']['DNSRecord'][];
-			txt_record?: components['schemas']['DNSRecord'][];
+			a_record?: components['schemas']['DNSRecord'][] | null;
+			cname_record?: components['schemas']['DNSRecord'][] | null;
+			txt_record?: components['schemas']['DNSRecord'][] | null;
 		};
 		BaseDomainBlueprintFull: components['schemas']['BaseDomainBlueprint'] & {
-			base_domain: string;
 			uses_dns?: boolean;
 			in_cloudflare_beta?: boolean | null;
 			cloudflare_dns_migrated?: boolean;
@@ -4369,7 +4593,7 @@ export interface components {
 			site_count?: number;
 			subdomain_count?: number;
 			fallback_domain?: string | null;
-			organisation_uuid?: components['schemas']['UUID'];
+			organisation_uuid?: components['schemas']['NullableUUID'];
 			/** @enum {string} */
 			dns_setup_stage?:
 				| 'external'
@@ -4452,10 +4676,10 @@ export interface components {
 			organisation_uuid?: string | null;
 		};
 		GroupBlueprint: components['schemas']['BaseBlueprint'] & {
-			creation_type?: string | null;
-			organisation_id?: number;
 			name?: string;
-			organisation_uuid?: string | null;
+			creation_type?: string;
+			organisation_id?: number;
+			organisation_uuid?: components['schemas']['NullableUUID'];
 		};
 		GroupBlueprintWithPermissions: components['schemas']['GroupBlueprint'] & {
 			permissions?: components['schemas']['GroupPermissionBlueprint'][];
@@ -4473,6 +4697,22 @@ export interface components {
 	};
 	responses: {
 		/** @description Unprocessable */
+		GitHubInstallationErrorResp: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': {
+					errors?: {
+						/** @description Present when my GitHub account needs connecting or reconnecting */
+						github_oauth?: string[];
+						/** @description Present when this Organization's GitHub connection needs reconnecting */
+						github?: string[];
+					};
+				};
+			};
+		};
+		/** @description Unprocessable */
 		ErrorResp: {
 			headers: {
 				[name: string]: unknown;
@@ -4488,6 +4728,15 @@ export interface components {
 			};
 			content: {
 				'application/json': components['schemas']['ErrorSchema'];
+			};
+		};
+		/** @description Bad Gateway */
+		BadGatewayResp: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['ErrorsSchema'];
 			};
 		};
 		/** @description Not Found */
@@ -8380,6 +8629,373 @@ export interface operations {
 			422: components['responses']['ErrorResp'];
 		};
 	};
+	OrgsGithubInstallationsIndex: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				org_uuid: components['schemas']['UUID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OrganisationGitInstallationBlueprintAttached'][];
+				};
+			};
+			401: components['responses']['UnauthorizedResp'];
+			403: components['responses']['ForbiddenResp'];
+			422: components['responses']['ErrorResp'];
+			502: components['responses']['BadGatewayResp'];
+		};
+	};
+	OrgsGithubInstallationsCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				org_uuid: components['schemas']['UUID'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': {
+					/** @description The installation's ID on GitHub */
+					installation_id: number;
+					/** @enum {string} */
+					repository_selection: 'all' | 'selected';
+					/** @description The GitHub IDs of the repositories to allow, when repository_selection is selected */
+					repository_ids?: number[];
+				};
+			};
+		};
+		responses: {
+			/** @description Created */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OrganisationGitInstallationBlueprintAttached'];
+				};
+			};
+			401: components['responses']['UnauthorizedResp'];
+			403: components['responses']['ForbiddenResp'];
+			422: components['responses']['GitHubInstallationErrorResp'];
+			502: components['responses']['BadGatewayResp'];
+		};
+	};
+	OrgsGithubInstallationsUpdate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				org_uuid: components['schemas']['UUID'];
+				/** @description The attached installation's ID */
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': {
+					/** @enum {string} */
+					repository_selection: 'all' | 'selected';
+					/** @description The GitHub IDs of the repositories to allow, when repository_selection is selected */
+					repository_ids?: number[];
+				};
+			};
+		};
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OrganisationGitInstallationBlueprintAttached'];
+				};
+			};
+			401: components['responses']['UnauthorizedResp'];
+			403: components['responses']['ForbiddenResp'];
+			404: components['responses']['NotFoundResp'];
+			422: components['responses']['GitHubInstallationErrorResp'];
+			502: components['responses']['BadGatewayResp'];
+		};
+	};
+	OrgsGithubInstallationsDestroy: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				org_uuid: components['schemas']['UUID'];
+				/** @description The attached installation's ID */
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			401: components['responses']['UnauthorizedResp'];
+			403: components['responses']['ForbiddenResp'];
+			404: components['responses']['NotFoundResp'];
+		};
+	};
+	OrgsGithubInstallationsInstallationAccess: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				org_uuid: components['schemas']['UUID'];
+				/** @description The installation's ID on GitHub */
+				installation_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': {
+						/**
+						 * @description The state of my GitHub connection; the other checks run only when it is current
+						 * @enum {string}
+						 */
+						connection: 'missing' | 'outdated' | 'refused' | 'current';
+						/** @description The GitHub login my connection signs in as */
+						login?: string;
+						/** @description Whether my GitHub account can see the installation */
+						reachable?: boolean;
+						/** @description Whether I can attach the installation and add its repositories */
+						can_manage: boolean;
+						/** @description Whether my GitHub account reaches every repository the installation covers, so I can allow all of them */
+						can_allow_all: boolean;
+					};
+				};
+			};
+			401: components['responses']['UnauthorizedResp'];
+			403: components['responses']['ForbiddenResp'];
+			422: components['responses']['ErrorResp'];
+			502: components['responses']['BadGatewayResp'];
+		};
+	};
+	OrgsGithubInstallationsRepositories: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				org_uuid: components['schemas']['UUID'];
+				/** @description The installation's ID on GitHub */
+				installation_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitInstallationRepositorySchema'][];
+				};
+			};
+			401: components['responses']['UnauthorizedResp'];
+			403: components['responses']['ForbiddenResp'];
+			422: components['responses']['GitHubInstallationErrorResp'];
+			502: components['responses']['BadGatewayResp'];
+		};
+	};
+	OrgsGithubInstallationsRollback: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				org_uuid: components['schemas']['UUID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OrgBlueprintFull'];
+				};
+			};
+			401: components['responses']['UnauthorizedResp'];
+			403: components['responses']['ForbiddenResp'];
+			422: components['responses']['ErrorResp'];
+		};
+	};
+	OrgsGithubInstallationsSitesNeedingAccess: {
+		parameters: {
+			query?: {
+				/** @description Only list this Site, for anyone who can read it */
+				site_id?: number;
+			};
+			header?: never;
+			path: {
+				org_uuid: components['schemas']['UUID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': {
+						site_id: number;
+						site_name: string;
+						/** @description The repository on GitHub the Site syncs from or deploys to */
+						full_name: string;
+						/** @description The GitHub organization or personal account the repository is on */
+						account_login: string;
+						/** @description The GitHub account's avatar image */
+						avatar_url: string;
+						/** @description The ID in CloudCannon of the attached installation the Site matched, when there is one */
+						attached_installation_id?: number;
+						/** @description The installation's settings on GitHub, when the app is suspended there or cannot reach the repository */
+						settings_url?: string;
+						/** @description When no attached installation covers the account, whether the CloudCannon GitHub App is installed on it. Left out when GitHub could not say */
+						app_installed?: boolean;
+						/**
+						 * @description When no attached installation covers the account, whether it is a GitHub organization or a personal account. Left out when GitHub could not say
+						 * @enum {string}
+						 */
+						account_type?: 'Organization' | 'User';
+						/** @enum {string} */
+						reason: 'broken' | 'suspended' | 'not_attached' | 'not_allowed' | 'unreachable';
+					}[];
+				};
+			};
+			401: components['responses']['UnauthorizedResp'];
+			403: components['responses']['ForbiddenResp'];
+			404: components['responses']['NotFoundResp'];
+			422: components['responses']['ErrorResp'];
+			502: components['responses']['BadGatewayResp'];
+		};
+	};
+	OrgsGithubInstallationsUpgrade: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				org_uuid: components['schemas']['UUID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				'application/json': {
+					/** @description The installations to attach. Without it, every installation a Site uses is attached with all its repositories. */
+					installations?: {
+						/** @description The installation's ID on GitHub */
+						installation_id: number;
+						/** @enum {string} */
+						repository_selection: 'all' | 'selected';
+						/** @description The GitHub IDs of the repositories to allow, when repository_selection is selected */
+						repository_ids?: number[];
+					}[];
+				};
+			};
+		};
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OrgBlueprintFull'];
+				};
+			};
+			401: components['responses']['UnauthorizedResp'];
+			403: components['responses']['ForbiddenResp'];
+			422: components['responses']['GitHubInstallationErrorResp'];
+			502: components['responses']['BadGatewayResp'];
+		};
+	};
+	OrgsGithubInstallationsUpgradePreview: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				org_uuid: components['schemas']['UUID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': {
+						/** @description The GitHub login of the Organization's current GitHub connection */
+						connected_as: string;
+						accounts: {
+							account_login: string;
+							/** @enum {string} */
+							account_type: 'Organization' | 'User';
+							/** @description The GitHub account's avatar image */
+							avatar_url: string;
+							/** @description The installation's ID on GitHub, when the Organization's connection reaches one */
+							installation_id?: number;
+							/** @description The installation's settings on GitHub, when the Organization's connection reaches one */
+							settings_url?: string;
+							/** @description How many repositories the installation can reach on GitHub, when GitHub lists them */
+							total_repositories?: number;
+							/** @description What the Organization allowed from the installation before it switched back, when it kept one */
+							previous_access?: {
+								/** @enum {string} */
+								repository_selection: 'all' | 'selected';
+								repository_ids: number[];
+							};
+							/** @description Sites in this Organization and the repositories they use on the account */
+							sites: {
+								site_id: number;
+								site_name: string;
+								full_name: string;
+							}[];
+						}[];
+					};
+				};
+			};
+			401: components['responses']['UnauthorizedResp'];
+			403: components['responses']['ForbiddenResp'];
+			422: components['responses']['ErrorResp'];
+			502: components['responses']['BadGatewayResp'];
+		};
+	};
 	OrgsGroupsIndex: {
 		parameters: {
 			query?: {
@@ -8879,6 +9495,11 @@ export interface operations {
 						single_file_name?: string | null;
 						app_slug?: string;
 						html_url?: string;
+						/**
+						 * Format: date-time
+						 * @description When the installation was suspended on GitHub
+						 */
+						suspended_at?: string | null;
 						provider?: string;
 						account?: {
 							avatar_url?: string;
@@ -11340,9 +11961,9 @@ export interface operations {
 			content: {
 				'application/json': {
 					zip?: {
-						/** @description The storage key of the uploaded ZIP file */
+						/** @description The storage key the ZIP file was uploaded to, from upload-data */
 						key?: string;
-						/** @description The checksum of the uploaded ZIP file */
+						/** @description The MD5 of the uploaded ZIP file, as hex without quotes */
 						checksum?: string;
 						/** @description The type of the uploaded ZIP file */
 						type?: string;
@@ -13595,7 +14216,6 @@ export interface operations {
 				created_at_gte?: string;
 				created_at_lt?: string;
 				created_at_lte?: string;
-				id?: string | number | boolean;
 				locked?: string | number | boolean;
 				name?: string;
 				status?: string | number | boolean;
@@ -13705,6 +14325,27 @@ export interface operations {
 				};
 				content: {
 					'text/html': string;
+				};
+			};
+			403: components['responses']['ForbiddenResp'];
+		};
+	};
+	UsersGithubInstallationsIndex: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OrganisationGitInstallationBlueprintUser'][];
 				};
 			};
 			403: components['responses']['ForbiddenResp'];
