@@ -4265,6 +4265,12 @@ export interface components {
 			mfa_required_after?: string | null;
 			/** Format: date-time */
 			sso_required_after?: string | null;
+			name?: string;
+			brand_color?: string | null;
+			brand_logo?: string | null;
+			white_label_logo?: string | null;
+			plan?: string;
+			additional_features?: (string[] | null) | (boolean | null);
 			is_owner?: boolean;
 			current_overage_period?: Record<string, never> | null;
 			partner_points?: number | null;
@@ -4326,6 +4332,12 @@ export interface components {
 			mfa_required_after?: string | null;
 			/** Format: date-time */
 			sso_required_after?: string | null;
+			name?: string;
+			brand_color?: string | null;
+			brand_logo?: string | null;
+			white_label_logo?: string | null;
+			plan?: string;
+			additional_features?: (string[] | null) | (boolean | null);
 			initial_saml_user_group_id?: number;
 			initial_saml_user_group_uuid?: components['schemas']['NullableUUID'];
 			is_github_app?: boolean;
